@@ -12,7 +12,7 @@ DEFAULT_PALETTE = {
 MODEL_COLORS = {
     'ridge': '#1F4E79',
     'poly': '#4F81BD',
-    'rf': '#C0504D',
+    'rf': '#5F6A6A',
 }
 
 SEQUENTIAL = [
