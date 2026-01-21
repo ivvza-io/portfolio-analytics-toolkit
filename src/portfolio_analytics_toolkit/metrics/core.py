@@ -8,34 +8,36 @@ def mae(y_true, y_pred) -> float:
     '''
     Mean Absolute Error.
     '''
-    yt = np.asarray(y_true, dtype=float)
-    yp = np.asarray(y_pred, dtype=float)
+    y_test = np.asarray(y_true, dtype=float)
+    y_hat = np.asarray(y_pred, dtype=float)
 
-    if yt.size == 0:
+    if y_test.size == 0:
         raise ValueError('y_true is empty')
-    if yt.shape != yp.shape:
+    if y_test.shape != y_hat.shape:
         raise ValueError('y_true and y_pred must have the same shape')
 
-    return float(np.mean(np.abs(yt - yp)))
+    return float(np.mean(np.abs(y_test - y_hat)))
 
 
 def p95_abs_error(y_true, y_pred) -> float:
     '''
     95th percentile of absolute error.
     '''
-    yt = np.asarray(y_true, dtype=float)
-    yp = np.asarray(y_pred, dtype=float)
+    y_test = np.asarray(y_true, dtype=float)
+    y_hat = np.asarray(y_pred, dtype=float)
 
-    if yt.size == 0:
+    if y_test.size == 0:
         raise ValueError('y_true is empty')
-    if yt.shape != yp.shape:
+    if y_test.shape != y_hat.shape:
         raise ValueError('y_true and y_pred must have the same shape')
 
-    abs_err = np.abs(yt - yp)
+    abs_err = np.abs(y_test - y_hat)
     return float(np.quantile(abs_err, 0.95))
 
-# Compact summary (median + IQR)
-def iqr(x):
+def iqr(x) -> float:
+    '''
+    Interquartile range (Q75 - Q25).
+    '''
     return np.percentile(x, 75) - np.percentile(x, 25)
 
 def metrics_from_oof(oof_df: pd.DataFrame) -> pd.DataFrame:
@@ -55,6 +57,10 @@ def metrics_from_oof(oof_df: pd.DataFrame) -> pd.DataFrame:
     - 'n'
     - 'mae'
     - 'p95_abs_error'
+    - 'r2'
+    - 'rmse'
+
+    Values are rounded to 2 decimals for reporting.
     '''
     required = {'y_true', 'y_pred'}
     missing = required.difference(oof_df.columns)
@@ -68,22 +74,27 @@ def metrics_from_oof(oof_df: pd.DataFrame) -> pd.DataFrame:
 
     rows = []
     for model_id, g in df.groupby('model_id', dropna=False):
-        yt = g['y_true'].to_numpy(dtype=float)
-        yp = g['y_pred'].to_numpy(dtype=float)
+        y_test = g['y_true'].to_numpy(dtype=float)
+        y_hat = g['y_pred'].to_numpy(dtype=float)
 
         rows.append({
             'model_id': model_id,
             'n': int(len(g)),
-            'mae': mean_absolute_error(yt, yp),
-            'rmse': mean_squared_error(yt, yp) ** 0.5,
-            'r2': r2_score(yt, yp),
-            'p95_abs_error': p95_abs_error(yt, yp),
+            'mae': mae(y_test, y_hat),
+            'rmse': mean_squared_error(y_test, y_hat) ** 0.5,
+            'r2': r2_score(y_test, y_hat),
+            'p95_abs_error': p95_abs_error(y_test, y_hat),
         })
     out = pd.DataFrame(rows).sort_values('mae').reset_index(drop=True).round(2)
 
     return out
 
 def q_summary(s: pd.Series) -> pd.Series:
+    '''
+    Compact distribution summary for a numeric Series.
+
+    Returns: min, p01, p50, p99, max.
+    '''
     return pd.Series({
         'min': s.min(),
         'p01': s.quantile(0.01),

@@ -82,29 +82,29 @@ def build_oof_predictions(
     fold_rows = []
     metrics_by_fold = []
 
-    for fold_idx, (tr, te) in enumerate(cv.split(X, y, groups), start=1):
-        X_tr, y_tr = X.iloc[tr], y.iloc[tr]
-        X_te, y_te = X.iloc[te], y.iloc[te]
-        g_te = groups.iloc[te]
+    for fold_idx, (train_idx, test_idx) in enumerate(cv.split(X, y, groups), start=1):
+        X_train, y_train = X.iloc[train_idx], y.iloc[train_idx]
+        X_test, y_test = X.iloc[test_idx], y.iloc[test_idx]
+        g_te = groups.iloc[test_idx]
 
         '''
         get fold overview info 
         '''
         fold_rows.append({
         'fold': fold_idx,
-        'train_heats': int(pd.Series(groups.iloc[tr]).nunique()),
-        'val_heats': int(pd.Series(groups.iloc[te]).nunique()),
-        'train_rows': len(tr),
-        'val_rows': len(te),
+        'train_heats': int(pd.Series(groups.iloc[train_idx]).nunique()),
+        'val_heats': int(pd.Series(groups.iloc[test_idx]).nunique()),
+        'train_rows': len(train_idx),
+        'val_rows': len(test_idx),
         })
 
         for model_id, est in models.items():
             m = clone(est)
-            m.fit(X_tr, y_tr)
-            y_pred = m.predict(X_te)
+            m.fit(X_train, y_train)
+            y_pred = m.predict(X_test)
 
             y_pred = np.asarray(y_pred, dtype=float)
-            y_true = y_te.to_numpy(dtype=float)
+            y_true = y_test.to_numpy(dtype=float)
 
             if y_pred.shape != y_true.shape:
                 raise ValueError(
