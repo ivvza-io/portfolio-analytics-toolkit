@@ -3,6 +3,7 @@ from __future__ import annotations
 import matplotlib.pyplot as plt
 from matplotlib.ticker import MultipleLocator
 import numpy as np
+from portfolio_analytics_toolkit.style.palette import DEFAULT_PALETTE
 
 
 def plot_actual_vs_predicted(oof_df, models_dict):
@@ -21,7 +22,7 @@ def plot_actual_vs_predicted(oof_df, models_dict):
     for ax, model in zip(axes, models):
         g = oof_df[oof_df['model_id'] == model]
 
-        ax.scatter(g['y_true'], g['y_pred'], alpha=0.6)
+        ax.scatter(g['y_true'], g['y_pred'], alpha=0.6,color=DEFAULT_PALETTE['primary'])
         lo, hi = g['y_true'].min(), g['y_true'].max()
 
         ax.plot([lo, hi], [lo, hi])
@@ -77,17 +78,26 @@ def plot_p95_abs_error(metrics_df):
     return fig, ax
 
 
-def plot_p95_abs_error_hbar(metrics_df):
+def plot_p95_abs_error_hbar(metrics_df, palette=None):
     '''
     Horizontal bar plot of p95 absolute error by model.
 
     Expects columns in metrics_df:
     - 'model_id', 'p95_abs_error'
     '''
+    if palette is None:
+        palette = DEFAULT_PALETTE
+
     model_ordered = metrics_df.sort_values(by='p95_abs_error', ascending=False).copy().round(1)
 
     fig, ax = plt.subplots(figsize=(7, 4.5))
-    ax.barh(model_ordered['model_id'], model_ordered['p95_abs_error'], align='center', color='#1F4E79', alpha=0.65)
+    ax.barh(
+        model_ordered['model_id'],
+        model_ordered['p95_abs_error'],
+        align='center',
+        color=palette['primary'],
+        alpha=0.65,
+    )
 
     ax.set_title('P95 OOF — Absolute error across models', fontsize=11)
     ax.set_ylabel('Model')
