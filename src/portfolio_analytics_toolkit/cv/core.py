@@ -26,7 +26,7 @@ def build_oof_predictions(
         Input dataset containing features, target, and group column.
     models : dict[str, estimator]
         Mapping of model_id -> sklearn estimator (must support fit/predict).
-    feature_cols : list[str]
+    feature_cols : Sequence[str]
         Feature columns to use.
     target_col : str
         Target column name.
@@ -79,24 +79,11 @@ def build_oof_predictions(
     cv = GroupKFold(n_splits=n_splits)
 
     out_parts = []
-    fold_rows = []
-    metrics_by_fold = []
 
     for fold_idx, (train_idx, test_idx) in enumerate(cv.split(X, y, groups), start=1):
         X_train, y_train = X.iloc[train_idx], y.iloc[train_idx]
         X_test, y_test = X.iloc[test_idx], y.iloc[test_idx]
         g_te = groups.iloc[test_idx]
-
-        '''
-        get fold overview info 
-        '''
-        fold_rows.append({
-        'fold': fold_idx,
-        'train_heats': int(pd.Series(groups.iloc[train_idx]).nunique()),
-        'val_heats': int(pd.Series(groups.iloc[test_idx]).nunique()),
-        'train_rows': len(train_idx),
-        'val_rows': len(test_idx),
-        })
 
         for model_id, est in models.items():
             m = clone(est)
@@ -123,19 +110,67 @@ def build_oof_predictions(
                 'model_id': str(model_id),
             }))
 
-            metrics_by_fold.append({
-            'fold': fold_idx,
-            'model_id': model_id,
+    oof_df = pd.concat(out_parts, ignore_index=True)
+    oof_df = oof_df.sort_values(['model_id', 'fold']).reset_index(drop=True)
+
+    return oof_df
+
+
+def summarize_folds(oof_df: pd.DataFrame) -> pd.DataFrame:
+    '''
+    Summarize GroupKFold splits based on an OOF dataframe.
+
+    Expects columns in oof_df:
+    - 'fold', 'group_id'
+
+    Returns
+    -------
+    pd.DataFrame with columns:
+    - 'fold'
+    - 'val_heats'
+    - 'val_rows'
+    '''
+    overview = (
+        oof_df
+        .groupby('fold', dropna=False)
+        .agg(
+            val_heats=('group_id', 'nunique'),
+            val_rows=('group_id', 'size'),
+        )
+        .reset_index()
+        .sort_values('fold')
+        .reset_index(drop=True)
+    )
+
+    return overview
+
+
+def metrics_by_fold(oof_df: pd.DataFrame) -> pd.DataFrame:
+    '''
+    Compute fold-level metrics from an OOF dataframe.
+
+    Expects columns in oof_df:
+    - 'fold', 'model_id', 'y_true', 'y_pred'
+
+    Returns
+    -------
+    pd.DataFrame with columns:
+    - 'fold', 'model_id', 'mae', 'rmse', 'r2', 'p95_abs_error'
+    '''
+    rows = []
+
+    for (fold, model_id), g in oof_df.groupby(['fold', 'model_id'], dropna=False):
+        y_true = g['y_true'].to_numpy(dtype=float)
+        y_pred = g['y_pred'].to_numpy(dtype=float)
+
+        rows.append({
+            'fold': int(fold),
+            'model_id': str(model_id),
             'mae': mean_absolute_error(y_true, y_pred),
             'rmse': mean_squared_error(y_true, y_pred) ** 0.5,
             'r2': r2_score(y_true, y_pred),
-            'p95_abs_error' : np.quantile(np.abs(y_true - y_pred), 0.95)
+            'p95_abs_error': float(np.quantile(np.abs(y_true - y_pred), 0.95)),
         })
 
-
-    oof_df = pd.concat(out_parts, ignore_index=True).round(2)
-    oof_df = oof_df.sort_values(['model_id', 'fold']).reset_index(drop=True)
-    oof_overview = pd.DataFrame(fold_rows)
-    metrics_by_fold = pd.DataFrame(pd.DataFrame(metrics_by_fold)).round(2)
-
-    return oof_df,oof_overview,metrics_by_fold
+    out = pd.DataFrame(rows).sort_values(['model_id', 'fold']).reset_index(drop=True)
+    return out
