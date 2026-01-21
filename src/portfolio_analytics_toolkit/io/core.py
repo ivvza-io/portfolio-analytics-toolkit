@@ -15,9 +15,11 @@ def resolve_dataset_path(
     '''
     Resolve a dataset identifier or direct path into a concrete file path.
 
-    - If dataset_id_or_path is an existing file, return it.
-    - Otherwise treat it as dataset_id under base_dir:
-      prefer parquet, fallback to csv.
+    Resolution order:
+    1. If dataset_id_or_path is an existing file path, return it.
+    2. Otherwise treat it as a dataset_id under base_dir:
+       - prefer parquet
+       - fallback to csv
     '''
     p = Path(dataset_id_or_path)
 
@@ -50,14 +52,19 @@ def load_public_dataset(
     '''
     Load a public dataset (CSV or Parquet) using a standard path convention.
 
+    Expected dataset layout:
+    base_dir/
+      dataset_id/
+        dataset.parquet or dataset.csv
+
     Parameters
     ----------
     dataset_id_or_path : str
         Either a dataset_id (e.g., 'sc05') or a direct file path.
     base_dir : str
-        Base directory containing datasets (default 'data/public').
+        Base directory containing public datasets.
     required_columns : list[str], optional
-        If provided, validate that these columns exist.
+        If provided, enforce a minimal schema contract for downstream analysis.
     parquet_name, csv_name : str
         Default filenames under base_dir/dataset_id.
 
