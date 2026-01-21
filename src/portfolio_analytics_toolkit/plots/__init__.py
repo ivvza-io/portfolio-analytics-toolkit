@@ -1,19 +1,19 @@
 from .core import (
-    make_actual_vs_predicted,
-    make_residual_hist_plot,
-    make_p95_abs_error_plot,
-    make_p95_abs_error_h_bar_plot,
-    make_importance_plot,
-    study_window_histogram,
-    mae_median_cv_plot,
+    plot_actual_vs_predicted,
+    plot_residual_hist,
+    plot_p95_abs_error,
+    plot_p95_abs_error_hbar,
+    plot_importance,
+    plot_study_window_histogram,
+    plot_mae_median_cv,
 )
 
 __all__ = [
-    'make_actual_vs_predicted',
-    'make_residual_hist_plot',
-    'make_p95_abs_error_plot',
-    'make_p95_abs_error_h_bar_plot',
-    'make_importance_plot',
-    'study_window_histogram',
-    'mae_median_cv_plot',
+    'plot_actual_vs_predicted',
+    'plot_residual_hist',
+    'plot_p95_abs_error',
+    'plot_p95_abs_error_hbar',
+    'plot_importance',
+    'plot_study_window_histogram',
+    'plot_mae_median_cv',
 ]

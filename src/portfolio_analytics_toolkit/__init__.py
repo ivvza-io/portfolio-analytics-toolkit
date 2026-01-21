@@ -4,7 +4,7 @@ from .cv import build_oof_predictions
 from .metrics import mae, p95_abs_error, metrics_from_oof, q_summary,iqr
 from .uncertainty import compute_q
 from .grids import make_design_grid
-from .plots import make_actual_vs_predicted, make_residual_hist_plot, make_p95_abs_error_plot,make_p95_abs_error_h_bar_plot,make_importance_plot, study_window_histogram, mae_median_cv_plot
+from .plots import plot_actual_vs_predicted,plot_residual_hist,plot_p95_abs_error,plot_p95_abs_error_hbar,plot_importance,plot_study_window_histogram,plot_mae_median_cv
 from .importance import compute_permutation_importance, importance_by_fold
 
 __all__ = [
@@ -19,14 +19,15 @@ __all__ = [
     'q_summary',
     'iqr',
     'compute_q',
+    'plot_actual_vs_predicted',
+    'plot_residual_hist',
+    'plot_p95_abs_error',
+    'plot_p95_abs_error_hbar',
+    'plot_importance',
+    'plot_study_window_histogram',
+    'plot_mae_median_cv',
     'make_design_grid',
-    'make_actual_vs_predicted',
-    'make_residual_hist_plot',
-    'make_p95_abs_error_plot',
-    'mae_median_cv_plot',
-    'study_window_histogram',
     'compute_permutation_importance',
-    'importance_by_fold',
-    'make_importance_plot',
-    'make_p95_abs_error_h_bar_plot'
+    'importance_by_fold'
 ]
+
