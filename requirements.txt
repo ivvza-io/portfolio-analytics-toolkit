@@ -1,1 +1,0 @@
-portfolio-analytics-toolkit @ git+https://github.com/<USER>/portfolio-analytics-toolkit@v0.1.0
