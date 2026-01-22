@@ -1,21 +1,25 @@
 [build-system]
-requires = ['setuptools>=68', 'wheel']
+requires = ['setuptools>=61.0']
 build-backend = 'setuptools.build_meta'
 
 [project]
 name = 'portfolio-analytics-toolkit'
-version = '0.1.0'
-description = 'Shared toolkit for analytics portfolios: plotting style, CV helpers, metrics, and reporting.'
+version = '0.0.0'
+description = 'Shared analytics utilities used across portfolio study cases'
 readme = 'README.md'
-requires-python = '>=3.10'
+requires-python = '>=3.9'
+license = { text = 'MIT' }
+
+authors = [
+  { name = 'ivan zavala' }
+]
+
 dependencies = [
   'numpy',
   'pandas',
-  'matplotlib',
+  'scikit-learn',
+  'matplotlib'
 ]
 
-[tool.setuptools]
-package-dir = {'' = 'src'}
-
 [tool.setuptools.packages.find]
-where = ['src']
+where = ['.']
