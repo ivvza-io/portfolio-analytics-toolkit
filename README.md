@@ -1,15 +1,18 @@
 # portfolio-analytics-toolkit
 
-A lightweight, notebook-first Python toolkit used across my portfolio study cases to keep notebooks focused on analysis and decisions, not repeated boilerplate.
+> **Part of:** [Analytics Engineering Portfolio](https://github.com/ivvza-io/analytics-engineering-portfolio)
 
-This is **not** a general-purpose library. It is a small set of reusable utilities shared across study-case repositories (CV/OOF helpers, metrics, plotting, and dataset loading).
+A lightweight, notebook-first Python toolkit used across portfolio study cases to keep notebooks focused on analysis and decisions, not repeated boilerplate.
+
+**Why this exists:** Portfolio notebooks should emphasize analysis, interpretation, and decisions—not cross-validation wrappers, metric calculations, and plotting boilerplate. This toolkit encapsulates those reusable patterns while enforcing consistent validation and evaluation discipline.
+
+**Not a general-purpose library:** This toolkit is scoped strictly to support portfolio study cases. It prioritizes methodological consistency and clarity over feature completeness or production readiness.
 
 ---
 
 ## Scope
 
 This toolkit provides small, focused utilities for:
-
 - Group-aware cross-validation and out-of-fold (OOF) records
 - Error metrics and fold-level summaries
 - Permutation importance helpers
@@ -27,30 +30,45 @@ Notebooks in a portfolio should emphasize:
 - decisions and takeaways
 - results and visual evidence
 
-Repeated logic (cross-validation wrappers, OOF record builders, metrics, common plots, dataset loading) lives here to keep notebooks concise.
+**Not:**
+- Repeated cross-validation boilerplate
+- Manual OOF record construction
+- Copy-pasted metric calculations
+- Redundant plotting code
+
+This toolkit encapsulates those reusable patterns while enforcing **consistent validation discipline** across study cases:
+- Group-aware CV to prevent leakage
+- OOF-first evaluation (no in-sample metrics)
+- Risk-aware reporting (MAE + P95 absolute error)
+- Standardized uncertainty margins
+
+**Result:** Notebooks become auditable narratives, not code dumps.
 
 ---
 
 ## Usage
 
 This toolkit is not meant to be used standalone.
-
 It is consumed from individual study-case repositories via their `requirements.txt` file:
-
 ```bash
-pip install git+https://github.com/ivvza-io/portfolio-analytics-toolkit.git
+# In study case requirements.txt:
+portfolio-analytics-toolkit @ git+https://github.com/ivvza-io/portfolio-analytics-toolkit.git@v1.0.0
 ```
-Each study case defines its own execution environment, while this toolkit provides shared analytical utilities used across those notebooks.
+
+**Versioning:**
+- Each study case pins a specific toolkit version (e.g., `@v1.0.0`)
+- This ensures notebooks remain reproducible even as the toolkit evolves
+- Current release: `v1.0.0` (supports SC01-SC05 baseline)
+
+Each study case defines its own execution environment, while this toolkit provides shared analytical utilities.
 
 ---
 
 ## Minimal example
 
 The following example illustrates how the toolkit is used inside a study-case notebook.
-
 ```python
 import matplotlib.pyplot as plt
-
 from portfolio_analytics_toolkit.io import load_public_dataset
 from portfolio_analytics_toolkit.cv import build_oof_predictions
 from portfolio_analytics_toolkit.metrics import metrics_from_oof
@@ -81,17 +99,18 @@ metrics_df = metrics_from_oof(oof_df)
 fig, ax = plot_p95_abs_error_hbar(metrics_df)
 plt.show()
 ```
+
 ---
 
 ## Public dataset layout
 
 Datasets are resolved relative to the detected project root using the following convention:
-
 ```text
 data/public/
   <dataset_id>/
     dataset.parquet or dataset.csv
 ```
+
 This convention allows notebooks to be executed from `notebooks/`
 without changing the working directory.
 
@@ -100,18 +119,51 @@ without changing the working directory.
 ## Package structure
 ```
 portfolio_analytics_toolkit/
-        ├── cv/
-        ├── metrics/
-        ├── importance/
-        ├── grids/
-        ├── uncertainty/
-        ├── plots/
-        ├── io/
-        └── style/
+    ├── cv/
+    ├── metrics/
+    ├── importance/
+    ├── grids/
+    ├── uncertainty/
+    ├── plots/
+    ├── io/
+    └── style/
 ```
+
 ---
 
 ## Notes
 
-- APIs are intentionally small and may evolve as study cases are added.
-- For local development of the toolkit itself, editable installation is supported, but this is not the intended usage path for study cases.
+**Design philosophy:**
+- APIs are intentionally small and focused—complexity must earn its place
+- Methodological consistency is prioritized over feature richness
+- Functions return simple, composable outputs (DataFrames, tuples of fig/ax)
+- No magic: every function does one thing and does it explicitly
+
+**Development:**
+- Editable installation is supported for toolkit development
+- But study cases should always pin specific versions via `requirements.txt`
+- See [VERSIONING.md](VERSIONING.md) for release strategy
+
+> This toolkit exists to support the portfolio narrative, not to showcase software engineering complexity.
+
+**Aligned with portfolio principles:**
+- **Reproducibility before modeling** → versioned dependencies, deterministic outputs
+- **Signal before sophistication** → minimal API surface, no over-engineering
+- **Engineering value over metric optimization** → utilities focused on decisions, not leaderboards
+
+---
+
+## Relationship to Portfolio Study Cases
+
+This toolkit is consumed by:
+- [SC02 — Chemistry-Only Modeling](https://github.com/ivvza-io/sc02-chemistry-only-mechanical-properties)
+- [SC03 — Generalization Across Systems](https://github.com/ivvza-io/sc03-chemistry-generalization-across-systems)
+- [SC04 — Variable Influence Screening](https://github.com/ivvza-io/sc04-variable-influence-screening)
+- [SC05 — Uncertainty-Aware Design Maps](https://github.com/ivvza-io/sc05-uncertainty-aware-design-maps)
+
+Each study case pins a specific toolkit version in its `requirements.txt` to ensure reproducibility.
+
+**For methodology and analytical conventions, see:**
+→ [Portfolio Design Documentation](https://github.com/ivvza-io/analytics-engineering-portfolio/blob/main/docs/README_EXTENDED.md)
+
+---
