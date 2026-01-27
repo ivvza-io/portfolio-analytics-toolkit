@@ -60,7 +60,6 @@ def metrics_from_oof(oof_df: pd.DataFrame) -> pd.DataFrame:
     - 'r2'
     - 'rmse'
 
-    Values are rounded to 2 decimals for reporting.
     '''
     required = {'y_true', 'y_pred'}
     missing = required.difference(oof_df.columns)
@@ -85,7 +84,7 @@ def metrics_from_oof(oof_df: pd.DataFrame) -> pd.DataFrame:
             'r2': r2_score(y_test, y_hat),
             'p95_abs_error': p95_abs_error(y_test, y_hat),
         })
-    out = pd.DataFrame(rows).sort_values('mae').reset_index(drop=True).round(2)
+    out = pd.DataFrame(rows).sort_values('mae').reset_index(drop=True)
 
     return out
 
