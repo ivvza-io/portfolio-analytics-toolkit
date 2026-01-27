@@ -6,6 +6,8 @@ from .core import (
     plot_importance,
     plot_study_window_histogram,
     plot_mae_median_cv,
+    plot_incremental_deltas,
+    compare_error_distributions
 )
 
 __all__ = [
@@ -16,4 +18,6 @@ __all__ = [
     'plot_importance',
     'plot_study_window_histogram',
     'plot_mae_median_cv',
+    'plot_incremental_deltas',
+    'compare_error_distributions'
 ]

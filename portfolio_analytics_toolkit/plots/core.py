@@ -205,3 +205,82 @@ def plot_mae_median_cv(fold_summary_df, palette=None):
 
     fig.tight_layout()
     return fig, ax
+
+def plot_incremental_deltas(
+    delta_df,
+    model_col: str = 'model',
+    baseline_model: str = 'M0_chem',
+    p95_col: str = 'Δ_P95_abs_error',
+    mae_col: str = 'Δ_MAE',
+):
+    df = delta_df[delta_df[model_col] != baseline_model].copy()
+
+    labels = df[model_col].values
+    v_p95 = df[p95_col].astype(float).values
+    v_mae = df[mae_col].astype(float).values
+
+    x = np.arange(len(labels))
+    width = 0.38
+
+    fig, ax = plt.subplots(figsize=(8, 4.5))
+
+    # Metric colors (stable semantics)
+    ax.bar(x - width / 2, v_p95, width, color='firebrick', alpha=0.75, label='Δ P95 abs error')
+    ax.bar(x + width / 2, v_mae, width, color='green', alpha=0.75, label='Δ MAE')
+
+    ax.axhline(0, linestyle='--', linewidth=1, color='black', alpha=0.5)
+
+    ax.set_xticks(x)
+    ax.set_xticklabels(labels)
+    ax.set_ylabel('Δ (MPa)')
+    ax.set_title('Incremental impact of added variables on risk (P95) and average error', fontsize=10)
+    ax.legend(frameon=False)
+
+    fig.tight_layout()
+    return fig, ax
+
+def compare_error_distributions(
+    screening_results: dict,
+    models: list[str],
+    residual_col: str = 'residual',
+):
+    '''
+    Compare absolute error distributions for multiple models using screening_results.
+
+    Expects:
+      screening_results[model_key]['oof_df'][residual_col]
+    '''
+    fig, ax = plt.subplots(figsize=(10, 5))
+
+    for model in models:
+        abs_error = (
+            screening_results[model]['oof_df'][residual_col]
+            .abs()
+            .values
+        )
+
+        ax.hist(
+            abs_error,
+            bins=30,
+            alpha=0.6,
+            histtype='step',
+            linewidth=2,
+            label=model,
+        )
+
+        ax.axvline(
+            abs_error.mean(),
+            linestyle='--',
+            linewidth=1,
+            alpha=0.7,
+            label=f'{model} Mean: {abs_error.mean():.2f} MPa',
+        )
+
+    ax.set_xlabel('Absolute Error (MPa)')
+    ax.set_ylabel('Frequency')
+    ax.set_title('Error Distribution Comparison')
+    ax.legend()
+    ax.grid(axis='y', alpha=0.3)
+
+    fig.tight_layout()
+    return fig, ax
