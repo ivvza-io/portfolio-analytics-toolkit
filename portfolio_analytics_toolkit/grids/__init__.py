@@ -1,3 +1,3 @@
-from .core import make_design_grid
+from .core import build_2d_prediction_grid
 
-__all__ = ['make_design_grid']
+__all__ = ['build_2d_prediction_grid']

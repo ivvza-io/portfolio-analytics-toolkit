@@ -60,6 +60,7 @@ def metrics_from_oof(oof_df: pd.DataFrame) -> pd.DataFrame:
     - 'r2'
     - 'rmse'
 
+    Values are rounded to 2 decimals for reporting.
     '''
     required = {'y_true', 'y_pred'}
     missing = required.difference(oof_df.columns)

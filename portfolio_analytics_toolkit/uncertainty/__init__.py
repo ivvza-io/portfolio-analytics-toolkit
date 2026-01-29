@@ -1,3 +1,3 @@
-from .core import compute_q
+from .core import calculate_uncertainty_margin, build_robust_region_mask
 
-__all__ = ['compute_q']
+__all__ = ['calculate_uncertainty_margin', 'build_robust_region_mask']
