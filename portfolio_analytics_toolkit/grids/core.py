@@ -6,44 +6,71 @@ import numpy as np
 import pandas as pd
 
 
-def make_design_grid(
-    x_col: str,
-    x_min: float,
-    x_max: float,
-    x_n: int,
-    y_col: str,
-    y_min: float,
-    y_max: float,
-    y_n: int,
-) -> Tuple[pd.DataFrame, np.ndarray, np.ndarray]:
+def build_2d_prediction_grid(
+    df: pd.DataFrame,
+    feature_cols: list,
+    percentile_bounds: tuple = (0.05, 0.95),
+    grid_points: int = 200
+) -> tuple:
     '''
-    Build a 2D design grid for contour maps and model inference.
-
+    Build 2D prediction grid for contour mapping (design maps, surfaces).
+    
+    Used in SC05 for generating chemistry design map grids.
+    
+    Parameters
+    ----------
+    df : pd.DataFrame
+        Data to extract domain from
+    feature_cols : list of str
+        Two feature columns [x_col, y_col]
+    percentile_bounds : tuple, default (0.05, 0.95)
+        Percentile bounds (p_low, p_high) for domain
+    grid_points : int, default 200
+        Resolution per dimension (200x200 = 40k points)
+    
     Returns
     -------
-    grid_df : pd.DataFrame
-        Flat dataframe with columns [x_col, y_col] of size (x_n * y_n).
-        This is intended to be passed into model.predict(grid_df[feature_cols]).
-    X : np.ndarray
-        Meshgrid matrix for x-axis (shape: y_n x x_n).
-    Y : np.ndarray
-        Meshgrid matrix for y-axis (shape: y_n x x_n).
+    tuple
+        (grid_df, X_meshgrid, Y_meshgrid, bounds_dict)
+        
+        - grid_df: pd.DataFrame with [col1, col2] for prediction
+        - X_meshgrid, Y_meshgrid: np.ndarray (200x200) for plotting
+        - bounds_dict: {'x': (min, max), 'y': (min, max)}
+    
+    Examples
+    --------
+    >>> grid_df, MG, MN, bounds = build_2d_prediction_grid(
+    ...     df, feature_cols=['mg', 'mn'],
+    ...     percentile_bounds=(0.05, 0.95),
+    ...     grid_points=200
+    ... )
+    >>> yhat = model.predict(grid_df).reshape(MG.shape)
+    >>> plt.contourf(MG, MN, yhat)
     '''
-    if x_n < 2 or y_n < 2:
-        raise ValueError('x_n and y_n must be >= 2')
-    if x_min >= x_max:
-        raise ValueError('x_min must be < x_max')
-    if y_min >= y_max:
-        raise ValueError('y_min must be < y_max')
-
-    x = np.linspace(float(x_min), float(x_max), int(x_n))
-    y = np.linspace(float(y_min), float(y_max), int(y_n))
-
-    X, Y = np.meshgrid(x, y)
-
+    
+    assert len(feature_cols) == 2, 'Must provide exactly 2 feature columns'
+    
+    x_col, y_col = feature_cols
+    
+    # Extract domain from data
+    x_p_low, x_p_high = df[x_col].quantile(percentile_bounds)
+    y_p_low, y_p_high = df[y_col].quantile(percentile_bounds)
+    
+    # Create grid
+    x_grid = np.linspace(x_p_low, x_p_high, grid_points)
+    y_grid = np.linspace(y_p_low, y_p_high, grid_points)
+    
+    X_mesh, Y_mesh = np.meshgrid(x_grid, y_grid)
+    
+    # DataFrame for predictions
     grid_df = pd.DataFrame({
-        x_col: X.ravel(),
-        y_col: Y.ravel(),
-    })
-
-    return grid_df, X, Y
+        x_col: X_mesh.ravel(),
+        y_col: Y_mesh.ravel()
+    })[feature_cols]
+    
+    bounds = {
+        'x': (x_p_low, x_p_high),
+        'y': (y_p_low, y_p_high)
+    }
+    
+    return grid_df, X_mesh, Y_mesh, bounds
