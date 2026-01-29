@@ -16,15 +16,16 @@ This toolkit uses **semantic versioning** aligned with portfolio study case rele
 
 ## Current Releases
 
-| Version | Study Cases Supported | Release Date | Notes |
-|---------|----------------------|--------------|-------|
-| v1.0.0  | SC01-SC05 baseline   | 2026-01-26   | Initial release |
+| Version | Study Cases Supported | Release Date | Status |
+|---------|----------------------|--------------|--------|
+| v1.0.0  | SC02-SC05 baseline   | 2026-01-26   | ✅ Stable |
 
 ---
 
 ## Pinning Strategy
 
 Each study case pins its toolkit version in `requirements.txt`:
+
 ```txt
 portfolio-analytics-toolkit @ git+https://github.com/ivvza-io/portfolio-analytics-toolkit.git@v1.0.0
 ```
@@ -44,7 +45,7 @@ portfolio-analytics-toolkit @ git+https://github.com/ivvza-io/portfolio-analytic
 - Study cases always reference tagged versions
 
 **Development:**
-- `dev` branch for work in progress
+- `dev` branch for work in progress (if applicable)
 - Not consumed by published study cases
 - Merged to `main` when stable
 
@@ -63,21 +64,23 @@ Within `v1.x.x` releases:
 
 ---
 
-## Release Checklist
+## Release Process
 
 When releasing a new version:
 
 1. **Update CHANGELOG.md** with changes
-2. **Tag the commit:**
-```bash
-   git tag v1.x.x
-```
-3. **Push the tag:**
-```bash
-   git push origin v1.x.x
-```
-4. **Update VERSIONING.md** with release notes
-5. **Document in study cases** if they require updates
+2. **Bump version** in `pyproject.toml`
+3. **Bump version** in `portfolio_analytics_toolkit/__init__.py`
+4. **Tag the commit:**
+   ```bash
+   git tag -a vX.Y.Z -m "Release vX.Y.Z: description"
+   ```
+5. **Push the tag:**
+   ```bash
+   git push origin vX.Y.Z
+   ```
+6. **Update this file** (VERSIONING.md) with release notes
+7. **Document in study cases** if they require updates
 
 ---
 
@@ -85,23 +88,30 @@ When releasing a new version:
 
 ### v1.0.0 (2026-01-26)
 
-**Initial release supporting SC01-SC05 baseline**
+**Initial stable release supporting SC02-SC05 baseline**
 
-Features:
+**Features:**
 - `cv/` — Group-aware cross-validation and OOF record generation
 - `metrics/` — MAE, RMSE, R², P95 absolute error, fold-level summaries
 - `importance/` — Permutation importance wrappers
 - `grids/` — 2D design grid generation for contour plots
 - `uncertainty/` — Empirical conformal-style margins from residuals
-- `plots/` — Reusable plotting helpers (actual vs predicted, P95 bars, etc.)
+- `plots/` — Reusable plotting helpers (17 functions across 3 submodules)
 - `io/` — Project-root-aware dataset loading
-- `style/` — Consistent matplotlib styling
+- `style/` — Consistent matplotlib styling (colors, RC params, axis formatting)
+- `validation/` — Data integrity checks (grain, domain, missing values)
 
-Supported study cases:
-- SC01 — Reproducible Data Foundation
-- SC02 — Chemistry-Only Modeling
-- SC03 — Generalization Across Systems
-- SC04 — Variable Influence Screening
-- SC05 — Uncertainty-Aware Design Maps
+**Supported study cases:**
+- SC02 — Chemistry-Only Modeling 
+- SC03 — Generalization Across Systems 
+- SC04 — Variable Influence Screening 
+- SC05 — Uncertainty-Aware Design Maps 
+
+**Design principles:**
+- OOF-first discipline (no in-sample metrics)
+- Risk-aware reporting (P95 + MAE)
+- Group-aware validation (prevent leakage)
+- Lightweight, notebook-first scope
+- Full reproducibility
 
 ---
